@@ -1,11 +1,9 @@
 import {User, onAuthStateChanged, sendEmailVerification, signOut} from 'firebase/auth';
 import {
-  CheckCircle2,
   Loader2,
   LogOut,
   Plus,
   RefreshCw,
-  ShieldCheck,
   User as UserIcon,
   X,
 } from 'lucide-react';
@@ -796,47 +794,24 @@ export default function App() {
           <div className="w-full rounded-t-3xl bg-white p-5 sm:max-w-md sm:rounded-2xl sm:p-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
               <h2 id="profile-modal-title" className="text-lg font-bold text-slate-900">
-                Private Profile &amp; Workspace
+                Account
               </h2>
               <button
                 type="button"
                 onClick={() => setIsProfileOpen(false)}
-                aria-label="Close profile dialog"
+                aria-label="Close account dialog"
                 className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mt-4 space-y-4">
-              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
+            <div className="mt-4">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-1">
                 <p className="text-sm font-semibold text-slate-900">
                   {currentUser.displayName || 'Brain Strom User'}
                 </p>
                 <p className="text-xs text-slate-600">{currentUser.email}</p>
-                <p className="pt-1 font-mono text-[11px] text-slate-500 break-all">
-                  User ID: {currentUser.uid}
-                </p>
-              </div>
-
-              <div className="space-y-2.5 text-xs">
-                <div className="flex items-center justify-between rounded-xl border border-slate-200 px-3.5 py-3">
-                  <span className="font-medium text-slate-700">AI Facilitation Engine</span>
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>Gemini Server Connected</span>
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between rounded-xl border border-slate-200 px-3.5 py-3">
-                  <span className="font-medium text-slate-700">Data Isolation</span>
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-blue-700">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    <span>
-                      {canUseCloudDb ? 'Firestore Private (RLS)' : 'User-Scoped Local'}
-                    </span>
-                  </span>
-                </div>
               </div>
             </div>
 
