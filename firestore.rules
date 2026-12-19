@@ -1,0 +1,200 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'initialized', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'email', 'displayName', 'initialized', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.initialized is bool
+        && (!('email' in data) || (data.email is string && data.email.size() <= 320))
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDepartment(data, deptId) {
+      return data.keys().hasAll(['id', 'userId', 'name', 'modeType', 'facilitationGoal', 'color', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'name', 'subtitle', 'modeType', 'facilitationGoal', 'color', 'isDefault', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == deptId
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 240))
+        && data.modeType in ['problem', 'solution']
+        && data.facilitationGoal is string && data.facilitationGoal.size() >= 1 && data.facilitationGoal.size() <= 2000
+        && data.color in ['crimson', 'cobalt', 'amber', 'emerald', 'slate', 'teal']
+        && (!('isDefault' in data) || data.isDefault is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSession(data, sessionId) {
+      return data.keys().hasAll(['id', 'userId', 'departmentId', 'departmentName', 'modeType', 'title', 'initialStatement', 'qaChain', 'status', 'wowReached', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'departmentId', 'departmentName', 'modeType', 'title', 'initialStatement', 'qaChain', 'status', 'wowReached', 'summary', 'rootCauseSummary', 'workshopArtifacts', 'createdAt', 'updatedAt', 'completedAt', 'syncedAt'])
+        && isValidId(data.id)
+        && data.id == sessionId
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && isValidId(data.departmentId)
+        && data.departmentName is string && data.departmentName.size() >= 1 && data.departmentName.size() <= 120
+        && data.modeType in ['problem', 'solution']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.initialStatement is string && data.initialStatement.size() >= 1 && data.initialStatement.size() <= 4000
+        && data.qaChain is list && data.qaChain.size() <= 50
+        && (data.qaChain.size() == 0 || data.qaChain[0] is map)
+        && data.status in ['draft', 'completed']
+        && data.wowReached is bool
+        && (!('summary' in data) || data.summary is map)
+        && (!('rootCauseSummary' in data) || data.rootCauseSummary is map)
+        && (!('workshopArtifacts' in data) || (data.workshopArtifacts is list && data.workshopArtifacts.size() <= 10 && (data.workshopArtifacts.size() == 0 || data.workshopArtifacts[0] is map)))
+        && (!('completedAt' in data) || (data.completedAt is string && data.completedAt.size() <= 64))
+        && (!('syncedAt' in data) || (data.syncedAt is string && data.syncedAt.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReport(data, reportId) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'departmentIds', 'departmentNames', 'metrics', 'recurringRootCauses', 'proposedArchitectures', 'breakthroughHighlights', 'executiveSummary', 'strategicRecommendations', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'title', 'departmentIds', 'departmentNames', 'dateFrom', 'dateTo', 'metrics', 'recurringRootCauses', 'proposedArchitectures', 'breakthroughHighlights', 'executiveSummary', 'strategicRecommendations', 'createdAt', 'updatedAt', 'syncedAt'])
+        && isValidId(data.id)
+        && data.id == reportId
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.departmentIds is list && data.departmentIds.size() >= 1 && data.departmentIds.size() <= 50
+        && data.departmentIds[0] is string
+        && data.departmentNames is list && data.departmentNames.size() >= 1 && data.departmentNames.size() <= 50
+        && data.departmentNames[0] is string
+        && (!('dateFrom' in data) || (data.dateFrom is string && data.dateFrom.size() <= 32))
+        && (!('dateTo' in data) || (data.dateTo is string && data.dateTo.size() <= 32))
+        && data.metrics is map
+        && data.recurringRootCauses is list && data.recurringRootCauses.size() <= 30
+        && (data.recurringRootCauses.size() == 0 || data.recurringRootCauses[0] is string)
+        && data.proposedArchitectures is list && data.proposedArchitectures.size() <= 30
+        && (data.proposedArchitectures.size() == 0 || data.proposedArchitectures[0] is string)
+        && data.breakthroughHighlights is list && data.breakthroughHighlights.size() <= 30
+        && (data.breakthroughHighlights.size() == 0 || data.breakthroughHighlights[0] is string)
+        && data.executiveSummary is string && data.executiveSummary.size() <= 8000
+        && data.strategicRecommendations is list && data.strategicRecommendations.size() <= 30
+        && (data.strategicRecommendations.size() == 0 || data.strategicRecommendations[0] is string)
+        && (!('syncedAt' in data) || (data.syncedAt is string && data.syncedAt.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Users collection (private profile per user)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'initialized', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // Departments collection (strictly isolated by userId)
+    match /departments/{deptId} {
+      allow get: if isValidId(deptId) && isVerified() && (resource == null || existing().userId == request.auth.uid);
+      allow list: if isVerified() && existing().userId == request.auth.uid;
+      allow create: if isValidId(deptId)
+        && isVerified()
+        && isValidDepartment(incoming(), deptId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(deptId)
+        && isOwner(existing().userId)
+        && isValidDepartment(incoming(), deptId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'subtitle', 'modeType', 'facilitationGoal', 'color', 'updatedAt']);
+      allow delete: if isValidId(deptId) && isOwner(existing().userId);
+    }
+
+    // Investigation & Workshop Sessions collection (strictly isolated by userId)
+    match /sessions/{sessionId} {
+      allow get: if isValidId(sessionId) && isVerified() && (resource == null || existing().userId == request.auth.uid);
+      allow list: if isVerified() && existing().userId == request.auth.uid;
+      allow create: if isValidId(sessionId)
+        && isVerified()
+        && isValidSession(incoming(), sessionId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(sessionId)
+        && isOwner(existing().userId)
+        && isValidSession(incoming(), sessionId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Continue, reassign, or complete a draft session
+          (existing().status == 'draft' && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'departmentId', 'departmentName', 'modeType', 'qaChain', 'status', 'wowReached', 'summary', 'rootCauseSummary', 'workshopArtifacts', 'completedAt', 'syncedAt', 'updatedAt'])) ||
+          // Action 2: Toggle action items, save Workshop Aid deliverables, or reassign department on a completed session
+          (existing().status == 'completed' && incoming().status == 'completed' && incoming().diff(existing()).affectedKeys().hasOnly(['summary', 'rootCauseSummary', 'workshopArtifacts', 'departmentId', 'departmentName', 'syncedAt', 'updatedAt'])) ||
+          // Action 3: Transition a completed Problem RCA into Solution Workshop mode
+          (existing().status == 'completed' && existing().modeType == 'problem' && incoming().modeType == 'solution' && incoming().status == 'draft' && incoming().diff(existing()).affectedKeys().hasOnly(['departmentId', 'departmentName', 'modeType', 'qaChain', 'status', 'wowReached', 'summary', 'rootCauseSummary', 'workshopArtifacts', 'updatedAt']))
+        );
+      allow delete: if isValidId(sessionId) && isOwner(existing().userId);
+    }
+
+    // Department Reports collection (strictly isolated by userId)
+    match /reports/{reportId} {
+      allow get: if isValidId(reportId) && isVerified() && (resource == null || existing().userId == request.auth.uid);
+      allow list: if isVerified() && existing().userId == request.auth.uid;
+      allow create: if isValidId(reportId)
+        && isVerified()
+        && isValidReport(incoming(), reportId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(reportId)
+        && isOwner(existing().userId)
+        && isValidReport(incoming(), reportId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['syncedAt', 'updatedAt']);
+      allow delete: if isValidId(reportId) && isOwner(existing().userId);
+    }
+  }
+}

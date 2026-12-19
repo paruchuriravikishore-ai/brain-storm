@@ -1,0 +1,8 @@
+{
+  "name": "Brain Strom",
+  "description": "Adaptive brainstorming, root-cause investigation, and technical solution architecture web app powered by a dynamic WoW Factor engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user workspace metadata initialized upon first sign-in.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "initialized": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "initialized", "createdAt", "updatedAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "User-owned facilitation track or department mode.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "modeType": {
+          "type": "string",
+          "enum": ["problem", "solution"]
+        },
+        "facilitationGoal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "color": {
+          "type": "string",
+          "enum": ["crimson", "cobalt", "amber", "emerald", "slate", "teal"]
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "name", "modeType", "facilitationGoal", "color", "createdAt", "updatedAt"]
+    },
+    "InvestigationSession": {
+      "title": "InvestigationSession",
+      "description": "Private user root-cause investigation or solution workshop session.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "departmentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "departmentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "modeType": {
+          "type": "string",
+          "enum": ["problem", "solution"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "initialStatement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "qaChain": {
+          "type": "array"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "completed"]
+        },
+        "wowReached": {
+          "type": "boolean"
+        },
+        "summary": {
+          "type": "object"
+        },
+        "rootCauseSummary": {
+          "type": "object"
+        },
+        "workshopArtifacts": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": ["id", "userId", "departmentId", "departmentName", "modeType", "title", "initialStatement", "qaChain", "status", "wowReached", "createdAt", "updatedAt"]
+    },
+    "DepartmentReport": {
+      "title": "DepartmentReport",
+      "description": "Private user-generated department intelligence report.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "departmentIds": {
+          "type": "array"
+        },
+        "departmentNames": {
+          "type": "array"
+        },
+        "dateFrom": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "dateTo": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "metrics": {
+          "type": "object"
+        },
+        "recurringRootCauses": {
+          "type": "array"
+        },
+        "proposedArchitectures": {
+          "type": "array"
+        },
+        "breakthroughHighlights": {
+          "type": "array"
+        },
+        "executiveSummary": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "strategicRecommendations": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "title", "departmentIds", "departmentNames", "metrics", "recurringRootCauses", "proposedArchitectures", "breakthroughHighlights", "executiveSummary", "strategicRecommendations", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and workspace initialization state."
+    },
+    "/departments/{deptId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Private facilitation tracks owned by a user."
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/InvestigationSession" },
+      "description": "Private investigations, workshops, and drafts owned by a user."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/DepartmentReport" },
+      "description": "Private compiled department reports owned by a user."
+    }
+  }
+}
